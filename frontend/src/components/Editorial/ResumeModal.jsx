@@ -1,22 +1,59 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import yeswanthPortrait from '../../assets/portrait/yeswanth-latest-studio-portrait.png';
 import { portfolioData } from '../../data/portfolio';
 
 export default function ResumeModal({ isOpen, onClose }) {
   const [viewMode, setViewMode] = useState('interactive'); // 'interactive' | 'document'
-  const { personal, skills, education, experience, certifications, projects } = portfolioData;
+  const { personal, skills, education, training, experience, certifications, projects } = portfolioData;
+  const modalRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const previousFocusRef = useRef(null);
 
   useEffect(() => {
+    if (!isOpen) return undefined;
+
+    previousFocusRef.current = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      closeBtnRef.current?.focus();
+    }, 0);
+
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (e.key === 'Tab' && modalRef.current) {
+        const focusable = modalRef.current.querySelectorAll(
+          'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
+
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = 'unset';
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus();
+      }
     };
   }, [isOpen, onClose]);
 
@@ -26,18 +63,20 @@ export default function ResumeModal({ isOpen, onClose }) {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-sm animate-fadeIn"
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Yeswanth Uggina Resume"
+      role="presentation"
     >
       <div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Yeswanth Uggina Resume"
         className="relative w-full max-w-4xl max-h-[92vh] bg-[#F5F3EC] text-[#141414] rounded-sm shadow-2xl border border-[#D8D4C8] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Control Bar */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#D8D4C8] bg-[#EFECE3]">
           <div className="flex items-center gap-3">
-            <span className="text-[#C86D51] font-bold">✳︎</span>
+            <span className="text-[#C86D51] font-bold" aria-hidden="true">✳︎</span>
             <span className="font-mono text-xs font-bold tracking-widest uppercase text-[#141414]">
               CURRICULUM VITAE // YESWANTH UGGINA
             </span>
@@ -45,11 +84,12 @@ export default function ResumeModal({ isOpen, onClose }) {
 
           <div className="flex items-center gap-2 sm:gap-4">
             {/* View Mode Switcher */}
-            <div className="inline-flex rounded-full bg-white p-0.5 border border-[#D8D4C8]">
+            <div className="inline-flex rounded-full bg-white p-0.5 border border-[#D8D4C8]" role="group" aria-label="Resume view mode">
               <button
                 type="button"
                 onClick={() => setViewMode('interactive')}
-                className={`px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase transition-all ${
+                aria-pressed={viewMode === 'interactive'}
+                className={`px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C86D51] ${
                   viewMode === 'interactive'
                     ? 'bg-[#141414] text-white shadow-sm'
                     : 'text-[#66645E] hover:text-[#141414]'
@@ -60,7 +100,8 @@ export default function ResumeModal({ isOpen, onClose }) {
               <button
                 type="button"
                 onClick={() => setViewMode('document')}
-                className={`px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase transition-all ${
+                aria-pressed={viewMode === 'document'}
+                className={`px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C86D51] ${
                   viewMode === 'document'
                     ? 'bg-[#141414] text-white shadow-sm'
                     : 'text-[#66645E] hover:text-[#141414]'
@@ -74,18 +115,19 @@ export default function ResumeModal({ isOpen, onClose }) {
             <a
               href="/Yeswanth_Uggina_Resume.pdf"
               download="Yeswanth_Uggina_Resume.pdf"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#C86D51] hover:bg-[#B85D3E] text-white font-mono text-xs font-bold tracking-wider uppercase transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#C86D51] hover:bg-[#B85D3E] text-white font-mono text-xs font-bold tracking-wider uppercase transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141414]"
               title="Download official PDF resume"
             >
               <span>PDF</span>
-              <span>↓</span>
+              <span aria-hidden="true">↓</span>
             </a>
 
             {/* Close Button */}
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-white hover:bg-[#141414] text-[#141414] hover:text-white border border-[#D8D4C8] flex items-center justify-center font-mono text-xs font-bold transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white hover:bg-[#141414] text-[#141414] hover:text-white border border-[#D8D4C8] flex items-center justify-center font-mono text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C86D51]"
               aria-label="Close resume preview"
             >
               ✕
@@ -110,10 +152,10 @@ export default function ResumeModal({ isOpen, onClose }) {
                   href="/Yeswanth_Uggina_Resume.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#C86D51] hover:underline uppercase"
+                  className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#C86D51] hover:underline uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C86D51] rounded"
                 >
                   <span>Open PDF in full browser window</span>
-                  <span>↗</span>
+                  <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>
@@ -122,11 +164,10 @@ export default function ResumeModal({ isOpen, onClose }) {
             <div className="max-w-3xl mx-auto space-y-8">
               {/* Header with Photo & Identity */}
               <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 border-b border-[#E7E4DC] pb-8">
-                {/* Photo in Blazer */}
                 <div className="w-28 h-36 sm:w-32 sm:h-40 flex-shrink-0 bg-[#F5F3EC] rounded-sm border border-[#E7E4DC] overflow-hidden p-1 shadow-sm">
                   <img
                     src={yeswanthPortrait}
-                    alt="Yeswanth Uggina"
+                    alt="Portrait of Yeswanth Uggina"
                     className="w-full h-full object-cover rounded-sm"
                   />
                 </div>
@@ -199,29 +240,54 @@ export default function ResumeModal({ isOpen, onClose }) {
 
               {/* Featured Resume Projects */}
               <div>
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <h3 className="font-mono text-xs font-bold tracking-[0.2em] text-[#C86D51] uppercase">
-                    FEATURED PROJECTS // ACTIVE GITHUB SHOWCASE
+                    FEATURED PROJECTS // UPDATED PORTFOLIO SHOWCASE
                   </h3>
                   <span className="font-mono text-[10px] text-[#8C887B] uppercase">
-                    SEE ORIGINAL PDF TAB FOR HISTORICAL RESUME LIST
+                    SEE ORIGINAL PDF TAB FOR HISTORICAL RESUME PDF
                   </span>
                 </div>
                 <div className="space-y-4">
                   {projects.map((proj) => (
                     <div key={proj.id} className="p-4 border border-[#E7E4DC] rounded-sm">
-                      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1">
+                      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-1">
                         <h4 className="font-serif text-base font-bold text-[#141414]">
-                          {proj.title} <span className="font-mono text-xs text-[#8C887B]">({proj.category})</span>
+                          {proj.number}. {proj.title}{' '}
+                          <span className="font-mono text-xs text-[#8C887B]">({proj.category})</span>
                         </h4>
-                        <a
-                          href={proj.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono text-xs text-[#C86D51] font-bold hover:underline"
-                        >
-                          Source Code ↗
-                        </a>
+                        <div className="flex flex-wrap items-center gap-3">
+                          {proj.status && proj.status !== 'VERIFIED' && (
+                            <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[#F5F3EC] border border-[#D8D4C8] text-[#55524B] uppercase">
+                              {proj.status}
+                            </span>
+                          )}
+                          {proj.githubUrl && (
+                            <a
+                              href={proj.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-mono text-xs text-[#C86D51] font-bold hover:underline"
+                            >
+                              Source Code ↗
+                            </a>
+                          )}
+                          {proj.liveUrl && (
+                            <a
+                              href={proj.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-mono text-xs text-[#141414] font-bold hover:text-[#C86D51] hover:underline"
+                            >
+                              Video Demo ↗
+                            </a>
+                          )}
+                          {!proj.githubUrl && (
+                            <span className="font-mono text-[10px] text-[#8C887B] uppercase">
+                              Private / Local Studio
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <p className="font-sans text-xs sm:text-sm text-[#4A4740] leading-relaxed mb-2">
                         {proj.description}
@@ -240,6 +306,31 @@ export default function ResumeModal({ isOpen, onClose }) {
                   ))}
                 </div>
               </div>
+
+              {/* Technical Training */}
+              {training && training.length > 0 && (
+                <div>
+                  <h3 className="font-mono text-xs font-bold tracking-[0.2em] text-[#C86D51] uppercase mb-3">
+                    TECHNICAL TRAINING
+                  </h3>
+                  {training.map((item, idx) => (
+                    <div key={idx} className="p-4 border border-[#E7E4DC] rounded-sm">
+                      <h4 className="font-serif text-base font-bold text-[#141414]">{item.program}</h4>
+                      <p className="font-sans text-xs font-semibold text-[#C86D51] mb-1.5">{item.organization}</p>
+                      <p className="font-sans text-xs text-[#4A4740] leading-relaxed mb-2">
+                        {item.description}
+                      </p>
+                      <div className="flex flex-wrap gap-1">
+                        {item.technologies.map((t) => (
+                          <span key={t} className="font-mono text-[10px] px-2 py-0.5 bg-[#F5F3EC] border border-[#E7E4DC] text-[#141414]">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* Internship Experience */}
               {experience && experience.length > 0 && (
@@ -276,14 +367,21 @@ export default function ResumeModal({ isOpen, onClose }) {
                 </h3>
                 <div className="space-y-3">
                   {education.map((item, idx) => (
-                    <div key={idx} className="p-3 bg-[#F5F3EC] border border-[#E7E4DC] rounded-sm flex justify-between items-center">
+                    <div key={idx} className="p-3 bg-[#F5F3EC] border border-[#E7E4DC] rounded-sm flex justify-between items-center gap-4">
                       <div>
                         <h4 className="font-serif text-sm font-bold text-[#141414]">{item.degree}</h4>
                         <p className="font-sans text-xs text-[#55524B]">{item.institution} — {item.location}</p>
                       </div>
-                      <span className="font-mono text-xs font-bold text-[#C86D51] flex-shrink-0">
-                        {item.period}
-                      </span>
+                      <div className="text-right flex-shrink-0">
+                        <span className="font-mono text-xs font-bold text-[#C86D51] block">
+                          {item.period}
+                        </span>
+                        {item.score && (
+                          <span className="font-mono text-[10.5px] text-[#55524B] block mt-0.5">
+                            {item.score}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -320,14 +418,14 @@ export default function ResumeModal({ isOpen, onClose }) {
             <a
               href="/Yeswanth_Uggina_Resume.pdf"
               download="Yeswanth_Uggina_Resume.pdf"
-              className="text-[#141414] hover:text-[#C86D51] font-bold"
+              className="text-[#141414] hover:text-[#C86D51] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C86D51] rounded px-1"
             >
               DOWNLOAD PDF ↓
             </a>
             <button
               type="button"
               onClick={onClose}
-              className="text-[#C86D51] hover:underline font-bold"
+              className="text-[#C86D51] hover:underline font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C86D51] rounded px-1"
             >
               CLOSE ✕
             </button>

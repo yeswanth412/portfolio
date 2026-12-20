@@ -43,20 +43,29 @@ export default function App() {
 
   return (
     <div className="w-full min-h-screen bg-[#F5F3EC] text-[#141414] font-sans selection:bg-[#C86D51] selection:text-white antialiased">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#141414] focus:text-white focus:font-mono focus:text-xs focus:font-bold focus:rounded-sm"
+      >
+        SKIP TO MAIN CONTENT
+      </a>
+
       {/* 1. Hero Section matching Pinterest editorial poster & Python Developer identity */}
       <HeroEditorial onOpenResume={() => setIsResumeOpen(true)} />
 
-      {/* 2. 01 // About & Formal Academic Credential */}
-      <AboutEducation />
+      <main id="main-content">
+        {/* 2. 01 // About, Training & Formal Academic Credential */}
+        <AboutEducation />
 
-      {/* 3. 02 // Selected Projects (Verified GitHub Repositories) */}
-      <SelectedProjects />
+        {/* 3. 02 // Selected Projects */}
+        <SelectedProjects />
 
-      {/* 4. 03 // Skills & Expertise (toolkit, editorial quote, circular capability badges) */}
-      <SkillsExpertise />
+        {/* 4. 03 // Skills & Expertise (toolkit, editorial quote, circular capability badges) */}
+        <SkillsExpertise />
 
-      {/* 5. 04 // What I've Built (Truthful capability statements) */}
-      <WhatIveBuilt />
+        {/* 5. 04 // What I've Built */}
+        <WhatIveBuilt />
+      </main>
 
       {/* 6. 05 // Contact Footer ("LET'S BUILD SOMETHING GREAT" + Form + QR + Resume trigger) */}
       <ContactFooter onOpenResume={() => setIsResumeOpen(true)} />

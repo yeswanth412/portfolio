@@ -13,8 +13,24 @@ export default function ContactFooter({ onOpenResume }) {
   const [errorMessage, setErrorMessage] = useState('');
   const [formSubmitted, setFormSubmitted] = useState(false);
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(personal.email);
+  const handleCopyEmail = async () => {
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(personal.email);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = personal.email;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -25,15 +41,35 @@ export default function ContactFooter({ onOpenResume }) {
     if (errorMessage) setErrorMessage('');
   };
 
+  const handleOpenContactCard = (e) => {
+    e.preventDefault();
+    window.history.pushState({}, '', '/contact-card');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.scrollTo(0, 0);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (sending) return;
-    if (!formData.name || !formData.email || !formData.message) return;
+
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedMessage = formData.message.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
+      setErrorMessage('PLEASE FILL OUT YOUR NAME, EMAIL, AND MESSAGE.');
+      return;
+    }
+
+    if (trimmedMessage.length < 5) {
+      setErrorMessage('PLEASE ENTER A MESSAGE OF AT LEAST 5 CHARACTERS.');
+      return;
+    }
 
     setSending(true);
     setErrorMessage('');
     try {
-      await sendContactMessage(formData);
+      await sendContactMessage({ name: trimmedName, email: trimmedEmail, message: trimmedMessage });
       setFormSubmitted(true);
       setFormData({ name: '', email: '', message: '' });
     } catch (err) {
@@ -160,8 +196,14 @@ export default function ContactFooter({ onOpenResume }) {
               ) : (
                 <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                   {errorMessage && (
-                    <div className="p-3 bg-[#FDF2F0] border border-[#E8B4A6] text-[#C86D51] font-mono text-xs font-bold rounded-sm">
-                      {errorMessage}
+                    <div className="p-3 bg-[#FDF2F0] border border-[#E8B4A6] text-[#C86D51] font-mono text-xs rounded-sm space-y-1.5">
+                      <p className="font-bold">{errorMessage}</p>
+                      <a
+                        href={`mailto:${personal.email}?subject=${encodeURIComponent(`Portfolio Inquiry from ${formData.name || 'Visitor'}`)}&body=${encodeURIComponent(`${formData.message}\n\nFrom: ${formData.name} (${formData.email})`)}`}
+                        className="inline-block underline text-[#141414] hover:text-[#C86D51] font-semibold text-[11px]"
+                      >
+                        Send via your email app instead ↗
+                      </a>
                     </div>
                   )}
 
@@ -209,6 +251,7 @@ export default function ContactFooter({ onOpenResume }) {
                       name="message"
                       rows="3"
                       required
+                      minLength={5}
                       disabled={sending}
                       value={formData.message}
                       onChange={handleInputChange}
@@ -256,23 +299,17 @@ export default function ContactFooter({ onOpenResume }) {
 
               {/* Real Live QR Code */}
               <a
-                href={contactCardUrl}
-                onClick={(e) => {
-                  if (contactCardUrl.startsWith('/') || (typeof window !== 'undefined' && contactCardUrl.startsWith(window.location.origin))) {
-                    e.preventDefault();
-                    window.history.pushState({}, '', '/contact-card');
-                    window.dispatchEvent(new PopStateEvent('popstate'));
-                    window.scrollTo(0, 0);
-                  }
-                }}
-                className="w-48 h-48 mx-auto bg-white p-3 rounded border border-[#E7E4DC] flex items-center justify-center hover:border-[#C86D51] transition-colors focus:outline-none focus:ring-2 focus:ring-[#C86D51] block shadow-inner cursor-pointer"
+                href="/contact-card"
+                onClick={handleOpenContactCard}
+                className="w-48 h-48 mx-auto bg-white p-2.5 rounded border border-[#E7E4DC] flex items-center justify-center hover:border-[#C86D51] transition-colors focus:outline-none focus:ring-2 focus:ring-[#C86D51] block shadow-inner cursor-pointer"
                 aria-label="QR code to open Yeswanth Uggina's digital contact card"
-                title="Scan with phone or click to view contact card"
+                title="Scan with phone camera or click to view contact card"
               >
                 <QRCodeSVG
                   value={contactCardUrl}
                   size={168}
                   level="M"
+                  marginSize={2}
                   fgColor="#141414"
                   bgColor="#FFFFFF"
                   aria-label="QR code to open Yeswanth Uggina's digital contact card"
@@ -283,6 +320,14 @@ export default function ContactFooter({ onOpenResume }) {
               <p className="font-sans text-[11px] text-[#8C887B] mt-3 leading-relaxed">
                 Scan with your phone camera to view and save contact details.
               </p>
+              <a
+                href="/contact-card"
+                onClick={handleOpenContactCard}
+                className="inline-flex items-center gap-1 mt-2 font-mono text-[11px] font-bold tracking-wider uppercase text-[#C86D51] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C86D51] rounded px-1"
+              >
+                <span>OPEN CONTACT CARD</span>
+                <span aria-hidden="true">→</span>
+              </a>
             </div>
           </div>
         </div>

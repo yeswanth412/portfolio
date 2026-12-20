@@ -2,7 +2,7 @@ import React from 'react';
 import { portfolioData } from '../../data/portfolio';
 
 export default function AboutEducation() {
-  const { about, education, experience, certifications } = portfolioData;
+  const { about, education, training, experience, certifications } = portfolioData;
 
   return (
     <section id="about" className="w-full bg-[#F5F3EC] py-20 px-6 sm:px-12 md:px-16 border-b border-[#E7E4DC]">
@@ -31,6 +31,31 @@ export default function AboutEducation() {
                 ))}
               </div>
             </div>
+
+            {/* Training & Practical Internship */}
+            {training && training.length > 0 && (
+              <div className="pt-6 border-t border-[#E7E4DC]">
+                <span className="font-mono text-[11px] font-bold tracking-widest text-[#8C887B] uppercase block mb-3">
+                  TECHNICAL TRAINING
+                </span>
+                {training.map((item, idx) => (
+                  <div key={idx} className="bg-white border border-[#E7E4DC] p-6 rounded-sm flex flex-col justify-between gap-2 mb-4">
+                    <h4 className="font-serif text-lg font-bold text-[#141414]">{item.program}</h4>
+                    <p className="font-sans text-sm text-[#C86D51] font-semibold">{item.organization}</p>
+                    <p className="font-sans text-xs sm:text-sm text-[#55524B] mt-1 leading-relaxed">
+                      {item.description}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {item.technologies.map((t) => (
+                        <span key={t} className="px-2 py-0.5 rounded-full bg-[#F5F3EC] border border-[#E7E4DC] font-mono text-[10px] text-[#141414]">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {/* Practical Internship */}
             {experience && experience.length > 0 && (
@@ -82,6 +107,11 @@ export default function AboutEducation() {
                       <span className="inline-block px-3 py-1 rounded-full bg-[#F5F3EC] border border-[#E7E4DC] font-mono text-[11px] font-bold text-[#141414] tracking-wider uppercase">
                         {item.period}
                       </span>
+                      {item.score && (
+                        <span className="font-mono text-xs text-[#C86D51] font-semibold block mt-1.5">
+                          {item.score}
+                        </span>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -97,9 +127,9 @@ export default function AboutEducation() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {certifications.map((cert, idx) => (
                     <div key={idx} className="bg-white border border-[#E7E4DC] p-4 rounded-sm flex flex-col justify-between">
-                      <h5 className="font-serif text-sm font-bold text-[#141414] mb-1">
+                      <h4 className="font-serif text-sm font-bold text-[#141414] mb-1">
                         {cert.name}
-                      </h5>
+                      </h4>
                       <span className="font-mono text-[11px] text-[#C86D51]">
                         {cert.issuer}
                       </span>

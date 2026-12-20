@@ -33,12 +33,26 @@ export default function ContactCard({ onNavigateHome }) {
     };
   }, []);
 
-  const handleCopy = (text, fieldName) => {
-    if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(text);
-      setCopiedField(fieldName);
-      setTimeout(() => setCopiedField(null), 2000);
+  const handleCopy = async (text, fieldName) => {
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
     }
+    setCopiedField(fieldName);
+    setTimeout(() => setCopiedField(null), 2000);
   };
 
   const handleHomeClick = (e) => {
@@ -266,8 +280,9 @@ export default function ContactCard({ onNavigateHome }) {
           >
             <QRCodeSVG
               value={contactCardUrl}
-              size={100}
+              size={108}
               level="M"
+              marginSize={2}
               fgColor="#141414"
               bgColor="#FFFFFF"
               aria-label="QR code to open Yeswanth Uggina's digital contact card"

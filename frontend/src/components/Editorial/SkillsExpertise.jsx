@@ -72,9 +72,9 @@ export default function SkillsExpertise() {
                     {cap.id}
                   </div>
                   <div className="flex flex-col">
-                    <h4 className="font-serif text-sm font-bold text-[#141414] uppercase tracking-wider mb-1">
+                    <h3 className="font-serif text-sm font-bold text-[#141414] uppercase tracking-wider mb-1">
                       {cap.title}
-                    </h4>
+                    </h3>
                     <p className="font-sans text-xs sm:text-sm text-[#66645E] leading-relaxed">
                       {cap.description}
                     </p>

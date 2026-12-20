@@ -6,8 +6,12 @@ export default function HeroEditorial({ onOpenResume }) {
   const [cursorPos, setCursorPos] = useState({ normX: 0.5, normY: 0.5 });
   const { personal } = portfolioData;
 
-  // Subtle mouse tracking for gentle editorial perspective movement
+  // Subtle mouse tracking for gentle editorial perspective movement (respects reduced motion)
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined;
+    }
+
     const handleMouseMove = (e) => {
       const normX = e.clientX / window.innerWidth;
       const normY = e.clientY / window.innerHeight;
@@ -35,12 +39,12 @@ export default function HeroEditorial({ onOpenResume }) {
         </div>
 
         {/* Center: Minimal Editorial Nav */}
-        <nav className="flex items-center gap-6 sm:gap-8 font-mono text-xs font-bold tracking-widest uppercase text-[#55524B]">
-          <a href="#about" className="hover:text-[#C86D51] transition-colors">ABOUT</a>
-          <a href="#skills" className="hover:text-[#C86D51] transition-colors">SKILLS</a>
-          <a href="#projects" className="hover:text-[#C86D51] transition-colors">PROJECTS</a>
-          <a href="#built" className="hover:text-[#C86D51] transition-colors">CAPABILITIES</a>
-          <a href="#contact" className="hover:text-[#C86D51] transition-colors">CONTACT</a>
+        <nav aria-label="Primary navigation" className="flex flex-wrap justify-center items-center gap-5 sm:gap-8 font-mono text-xs font-bold tracking-widest uppercase text-[#55524B]">
+          <a href="#about" className="hover:text-[#C86D51] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C86D51] rounded px-1">ABOUT</a>
+          <a href="#skills" className="hover:text-[#C86D51] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C86D51] rounded px-1">SKILLS</a>
+          <a href="#projects" className="hover:text-[#C86D51] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C86D51] rounded px-1">PROJECTS</a>
+          <a href="#built" className="hover:text-[#C86D51] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C86D51] rounded px-1">CAPABILITIES</a>
+          <a href="#contact" className="hover:text-[#C86D51] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C86D51] rounded px-1">CONTACT</a>
         </nav>
 
         {/* Right: Availability Link */}
@@ -63,11 +67,11 @@ export default function HeroEditorial({ onOpenResume }) {
 
       {/* 3. MAIN HERO STAGE */}
       <div className="w-full max-w-7xl mx-auto relative mt-4 md:mt-6 flex-1 flex flex-col justify-end">
-        {/* Giant "YESWANTH" Backdrop Title */}
-        <div className="w-full text-center select-none pointer-events-none relative z-0">
-          <h1 className="font-display text-[clamp(2.25rem,10vw,4.5rem)] md:text-[clamp(4.5rem,8.5vw,6.5rem)] lg:text-[clamp(6.5rem,10vw,9.5rem)] xl:text-[clamp(10rem,12.5vw,13.5rem)] 2xl:text-[clamp(12rem,14vw,14rem)] leading-[0.88] tracking-[-0.02em] text-[#141414] uppercase">
+        {/* Giant "YESWANTH" Backdrop Title (Decorative) */}
+        <div className="w-full text-center select-none pointer-events-none relative z-0" aria-hidden="true">
+          <div className="font-display text-[clamp(2.25rem,10vw,4.5rem)] md:text-[clamp(4.5rem,8.5vw,6.5rem)] lg:text-[clamp(6.5rem,10vw,9.5rem)] xl:text-[clamp(10rem,12.5vw,13.5rem)] 2xl:text-[clamp(12rem,14vw,14rem)] leading-[0.88] tracking-[-0.02em] text-[#141414] uppercase">
             YESWANTH
-          </h1>
+          </div>
         </div>
 
         {/* Hero Editorial Split Content */}
@@ -78,10 +82,10 @@ export default function HeroEditorial({ onOpenResume }) {
               HELLO, I&apos;M
             </span>
 
-            <h2 className="font-serif text-3xl sm:text-4xl md:text-[2.6rem] lg:text-5xl xl:text-6xl font-black tracking-tight text-[#141414] leading-[1.02] mb-3 break-words">
+            <h1 className="font-serif text-3xl sm:text-4xl md:text-[2.6rem] lg:text-5xl xl:text-6xl font-black tracking-tight text-[#141414] leading-[1.02] mb-3 break-words">
               YESWANTH <br />
               UGGINA
-            </h2>
+            </h1>
 
             <p className="font-mono text-xs sm:text-sm font-bold tracking-[0.18em] text-[#C86D51] uppercase mb-4">
               PYTHON DEVELOPER
@@ -100,16 +104,16 @@ export default function HeroEditorial({ onOpenResume }) {
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#C86D51] hover:bg-[#B85D3E] text-white font-mono text-xs font-bold tracking-wider uppercase shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#C86D51] hover:bg-[#B85D3E] text-white font-mono text-xs font-bold tracking-wider uppercase shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141414]"
               >
                 <span>VIEW PROJECTS</span>
-                <span>→</span>
+                <span aria-hidden="true">→</span>
               </a>
 
               <button
                 type="button"
                 onClick={onOpenResume}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-[#141414] text-[#141414] hover:text-white border border-[#E7E4DC] font-mono text-xs font-bold tracking-wider uppercase shadow-sm transition-all transform hover:-translate-y-0.5 cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-[#141414] text-[#141414] hover:text-white border border-[#E7E4DC] font-mono text-xs font-bold tracking-wider uppercase shadow-sm transition-all transform hover:-translate-y-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C86D51]"
               >
                 <span>RESUME</span>
               </button>

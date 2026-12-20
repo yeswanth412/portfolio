@@ -67,3 +67,13 @@ body {
 .animate-spin-badge:hover {
   animation-play-state: paused;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-spin-badge {
+    animation: none;
+  }
+}
